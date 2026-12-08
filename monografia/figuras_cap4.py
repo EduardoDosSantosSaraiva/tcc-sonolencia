@@ -9,7 +9,7 @@ Gera as figuras do Capítulo 4 a partir dos arquivos de resultado, em SVG
     figuras/figura4_uta_piscada.svg    duração média da piscada de cada participante,
                                        alerta x sonolento, na UTA-RLDD
     figuras/figura4_benchmark.svg      FPS e temperatura no teste de resistência
-                                       (Figura 5 no texto; o nome do arquivo ficou)
+                                       (Figura 8 no texto; o nome do arquivo ficou)
 
 Sempre pega o resultado mais recente de cada medição: depois de uma rodada
 nova, é só rodar de novo.
@@ -74,7 +74,7 @@ def salvar(fig, nome):
 
 
 # ---------------------------------------------------------------------------
-# Figura 2: autoteste
+# Figura 4: autoteste
 # ---------------------------------------------------------------------------
 
 # rodadas feitas dentro do carro parado (22/11/2026); as demais, com o sistema na mesa
@@ -130,7 +130,7 @@ def figura_autoteste():
 
 
 # ---------------------------------------------------------------------------
-# Figura 3: bocejo por grupo, antes x depois
+# Figura 6: bocejo por grupo, antes x depois
 # ---------------------------------------------------------------------------
 
 GRUPOS = [  # (rótulo, filtro sobre a linha do resultados.csv, nome no relatório antigo)
@@ -200,7 +200,7 @@ def figura_bocejo():
 
 
 # ---------------------------------------------------------------------------
-# Figura 4: UTA-RLDD, duração da piscada alerta x sonolento
+# Figura 7: UTA-RLDD, duração da piscada alerta x sonolento
 # ---------------------------------------------------------------------------
 
 def uta_por_video():
@@ -259,7 +259,7 @@ def figura_uta():
 
 
 # ---------------------------------------------------------------------------
-# Figura 5: teste de resistência
+# Figura 8: teste de resistência
 # ---------------------------------------------------------------------------
 
 def benchmark_resistencia():

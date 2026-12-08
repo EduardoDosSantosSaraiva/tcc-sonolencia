@@ -49,6 +49,10 @@ CSS = """
  sup{font-size:.7em;vertical-align:super;line-height:0}
  ul{margin:0 0 10pt 0}li{text-align:justify;margin-bottom:.3em}
  code{font-family:"Courier New",monospace;font-size:11pt}
+ pre.codigo{font-family:"Courier New","Liberation Mono",monospace;font-size:9pt;line-height:1.15;
+            text-align:left;border:1px solid #000;padding:4pt 6pt;margin:0;white-space:pre-wrap;
+            page-break-inside:avoid}
+ pre.codigo code{font-family:inherit;font-size:inherit}
  a{color:#000;text-decoration:none}
  .capa{text-align:center}
  .capa h1,.capa h2{text-align:center;margin:1.6em 0;page-break-after:auto}
@@ -166,13 +170,14 @@ def itens_do_texto(capitulos_html):
     em que aparecem. Cada item: (tipo, texto)."""
     itens = []
     padrao = (r'<h([12])[^>]*>(.*?)</h\1>'
-              r'|<p class="legenda">((?:Figura|Quadro) \d+:.*?)</p>')
+              r'|<p class="legenda">((?:Figura|Quadro|Código) \d+:.*?)</p>')
     for m in re.finditer(padrao, capitulos_html, re.S):
         if m.group(1):
             itens.append(("n" + m.group(1), _limpo(m.group(2))))
         else:
             texto = _limpo(m.group(3))
-            itens.append(("figura" if texto.startswith("Figura") else "quadro", texto))
+            tipo = {"Figura": "figura", "Quadro": "quadro", "Código": "codigo"}[texto.split()[0]]
+            itens.append((tipo, texto))
     itens.append(("n1", _limpo(TITULO_REFS)))
     return itens
 
@@ -188,7 +193,8 @@ def paginas_listas_e_sumario(itens, paginas):
                 f'<span class="d"></span><span class="p">{pagina}</span></div>')
 
     blocos = []
-    for tipo, titulo in (("figura", "LISTA DE FIGURAS"), ("quadro", "LISTA DE QUADROS")):
+    for tipo, titulo in (("figura", "LISTA DE FIGURAS"), ("quadro", "LISTA DE QUADROS"),
+                         ("codigo", "LISTA DE CÓDIGOS")):
         linhas = [linha("", t, paginas.get(i, "000")) for i, (k, t) in enumerate(itens) if k == tipo]
         if linhas:
             blocos.append(f'<div class="pagina lista"><h1>{titulo}</h1>{"".join(linhas)}</div>')
@@ -305,7 +311,7 @@ def main():
         for nome in capitulos:
             miolo, novas = separar_referencias(corpo(AQUI / nome))
             # título, quadro (ou figura) e fonte sempre na mesma página
-            miolo = re.sub(r'(<p class="legenda">(?:Quadro|Figura) .*?(?:</table>|</svg></div>|<img[^>]*></div>)\s*<p class="legenda">Fonte[^<]*</p>)',
+            miolo = re.sub(r'(<p class="legenda">(?:Quadro|Figura|Código) .*?(?:</table>|</svg></div>|<img[^>]*></div>|</pre>)\s*<p class="legenda">Fonte[^<]*</p>)',
                            r'<div class="quadro">\1</div>', miolo, flags=re.S)
             for n in sorted(novas.keys() & refs.keys()):
                 if novas[n] != refs[n]:

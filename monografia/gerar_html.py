@@ -42,6 +42,10 @@ CSS = """
  .nota p{text-indent:0;font-size:11pt}
  ul{margin:0 0 10pt 0}li{text-align:justify;margin-bottom:.3em}
  code{font-family:"Courier New",monospace;font-size:11pt}
+ pre.codigo{font-family:"Courier New","Liberation Mono",monospace;font-size:9pt;line-height:1.15;
+            text-align:left;border:1px solid #000;padding:4pt 6pt;margin:0;white-space:pre-wrap;
+            page-break-inside:avoid}
+ pre.codigo code{font-family:inherit;font-size:inherit}
  hr{border:0;border-top:1px solid #bbb;margin:2.5em 0}
  a{color:#000}
  body.capa{text-align:center}
@@ -77,6 +81,7 @@ def inline(texto):
 def converter(caminho_md):
     origem = Path(caminho_md)
     linhas, em_lista, em_nota, em_tabela = [], False, False, False
+    codigo = None   # linhas do bloco ``` em andamento (None: fora de bloco)
 
     def fecha_lista():
         nonlocal em_lista
@@ -98,6 +103,22 @@ def converter(caminho_md):
 
     for bruta in origem.read_text().split("\n"):
         linha = bruta.rstrip()
+        # bloco de código entre ``` (trechos do programa): vai como está,
+        # em fonte monoespaçada, sem interpretar * ou ` do Python
+        if linha.startswith("```"):
+            if codigo is None:
+                fecha_lista()
+                fecha_nota()
+                fecha_tabela()
+                codigo = []
+            else:
+                linhas.append('<pre class="codigo"><code>'
+                              + "\n".join(html.escape(c) for c in codigo) + "</code></pre>")
+                codigo = None
+            continue
+        if codigo is not None:
+            codigo.append(linha)
+            continue
         if not linha.strip():
             fecha_lista()
             fecha_nota()
@@ -122,14 +143,16 @@ def converter(caminho_md):
             continue
         # figura: "![texto](figuras/arquivo.svg)". O SVG vai embutido no HTML,
         # pra o PDF (montado numa pasta temporária) não perder o caminho
-        figura = re.fullmatch(r"!\[(.*?)\]\((.+?)\)", linha.strip())
+        # largura opcional da foto: "![texto](figuras/foto.jpg){14cm}" (padrão: 9 cm)
+        figura = re.fullmatch(r"!\[(.*?)\]\((.+?)\)(?:\{([\d,.]+cm)\})?", linha.strip())
         if figura:
             fecha_lista()
             arquivo = (origem.parent / figura.group(2)).resolve()
             if arquivo.suffix.lower() == ".svg":
                 conteudo = re.sub(r"<\?xml.*?\?>", "", arquivo.read_text()).strip()
             else:
-                conteudo = f'<img src="{arquivo.as_uri()}" alt="{html.escape(figura.group(1))}">'
+                largura = f' style="width:{figura.group(3).replace(",", ".")}"' if figura.group(3) else ""
+                conteudo = f'<img src="{arquivo.as_uri()}" alt="{html.escape(figura.group(1))}"{largura}>'
             linhas.append(f'<div class="figura">{conteudo}</div>')
             continue
         # equação centralizada com o número à direita: "$$ fórmula | (1)"
